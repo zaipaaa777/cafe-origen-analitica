@@ -150,17 +150,15 @@ function ventasDelDia(ventas, fecha) {
 }
 
 
-// NUEVAS FUNCIONES (v0.2 )
+// FUNCIONES v0.2 (INSTRUMENTACIÓN Y RECORRIDOS)
 
 
-// Complejidad constante O(1) para comparar crecimiento
 function primeraVenta(ventas, contador) {
     if (contador) contador.operaciones += 1;
     if (!Array.isArray(ventas) || ventas.length === 0) return null;
     return ventas[0];
 }
 
-// Versiones instrumentadas
 function totalVendidoInstr(ventas, contador) {
     let total = 0;
 
@@ -204,7 +202,7 @@ function totalPorCiudadInstr(ventas, contador) {
     return totales;
 }
 
-// Clientes recurrentes - O(n^2) + includes
+// Fuerza bruta O(n^2) + includes
 function clientesRecurrentes(ventas) {
     const recurrentes = [];
 
@@ -222,7 +220,6 @@ function clientesRecurrentes(ventas) {
     return recurrentes;
 }
 
-// Cadena de métodos (4 pasadas / arreglos intermedios)
 function totalCiudadCadena(ventas, ciudad) {
     const objetivo = normalizarCiudad(ciudad);
 
@@ -233,7 +230,6 @@ function totalCiudadCadena(ventas, ciudad) {
         .reduce((acc, val) => acc + val, 0);
 }
 
-// Una sola pasada (sin arreglos intermedios)
 function totalCiudadUnaPasada(ventas, ciudad) {
     const objetivo = normalizarCiudad(ciudad);
     let total = 0;
@@ -245,6 +241,215 @@ function totalCiudadUnaPasada(ventas, ciudad) {
     }
 
     return total;
+}
+
+
+// MINIRETO 9: CLIENTES RECURRENTES O(n)
+
+
+function clientesRecurrentesSet(ventas) {
+    const vistos = new Set();
+    const recurrentes = new Set();
+
+    for (const venta of ventas) {
+        const cliente = venta.cliente;
+        if (vistos.has(cliente)) {
+            recurrentes.add(cliente);
+        } else {
+            vistos.add(cliente);
+        }
+    }
+
+    return Array.from(recurrentes);
+}
+
+function comprasPorCliente(ventas) {
+    const conteo = new Map();
+
+    for (const venta of ventas) {
+        const cliente = venta.cliente;
+        conteo.set(cliente, (conteo.get(cliente) || 0) + 1);
+    }
+
+    return conteo;
+}
+
+function clientesRecurrentesMap(ventas) {
+    const conteo = comprasPorCliente(ventas);
+    const recurrentes = [];
+
+    for (const [cliente, cantidad] of conteo.entries()) {
+        if (cantidad > 1) {
+            recurrentes.push(cliente);
+        }
+    }
+
+    return recurrentes;
+}
+
+
+// MINIRETO 10: COMPLEMENTOS Y FRECUENCIAS
+
+
+function comboRegaloBruta(catalogo, valor) {
+    for (let i = 0; i < catalogo.length; i++) {
+        for (let j = i + 1; j < catalogo.length; j++) {
+            if (
+                catalogo[i].producto !== catalogo[j].producto &&
+                catalogo[i].precio + catalogo[j].precio === valor
+            ) {
+                return [catalogo[i], catalogo[j]];
+            }
+        }
+    }
+    return null;
+}
+
+function comboRegalo(catalogo, valor) {
+    const vistos = new Map();
+
+    for (const item of catalogo) {
+        const complemento = valor - item.precio;
+
+        if (vistos.has(complemento)) {
+            const anterior = vistos.get(complemento);
+            if (anterior.producto !== item.producto) {
+                return [anterior, item];
+            }
+        }
+
+        if (!vistos.has(item.precio)) {
+            vistos.set(item.precio, item);
+        }
+    }
+
+    return null;
+}
+
+function productoEstrellaPorCiudad(ventas) {
+    const nombresCiudades = {
+        medellin: "Medellín",
+        bogota: "Bogotá",
+        cali: "Cali",
+        pereira: "Pereira"
+    };
+
+    const porCiudad = new Map();
+
+    for (const venta of ventas) {
+        const clave = normalizarCiudad(venta.ciudad);
+        const ciudad = nombresCiudades[clave] || (typeof venta.ciudad === "string" ? venta.ciudad.trim() : "");
+
+        if (!porCiudad.has(ciudad)) {
+            porCiudad.set(ciudad, new Map());
+        }
+
+        const conteoProd = porCiudad.get(ciudad);
+        conteoProd.set(venta.producto, (conteoProd.get(venta.producto) || 0) + 1);
+    }
+
+    const resultado = {};
+
+    for (const [ciudad, conteoProd] of porCiudad.entries()) {
+        let mejorProducto = null;
+        let maxFrecuencia = 0;
+
+        // Regla de desempate: gana el primero en aparecer con la mayor frecuencia
+        for (const [producto, freq] of conteoProd.entries()) {
+            if (freq > maxFrecuencia) {
+                maxFrecuencia = freq;
+                mejorProducto = producto;
+            }
+        }
+
+        resultado[ciudad] = { producto: mejorProducto, apariciones: maxFrecuencia };
+    }
+
+    return resultado;
+}
+
+function primerClienteUnico(ventas) {
+    const conteo = comprasPorCliente(ventas);
+
+    for (const venta of ventas) {
+        if (conteo.get(venta.cliente) === 1) {
+            return venta.cliente;
+        }
+    }
+
+    return null;
+}
+
+
+// MINIRETO 11: VENTANA DESLIZANTE Y DOS PUNTEROS
+
+
+function mejorSemanaBruta(dias, k) {
+    if (!Array.isArray(dias) || k <= 0 || k > dias.length) return null;
+
+    let maxTotal = -Infinity;
+    let inicioMejor = 0;
+
+    for (let i = 0; i <= dias.length - k; i++) {
+        let suma = 0;
+        for (let j = 0; j < k; j++) {
+            suma += dias[i + j];
+        }
+        if (suma > maxTotal) {
+            maxTotal = suma;
+            inicioMejor = i;
+        }
+    }
+
+    return { inicio: inicioMejor, total: maxTotal };
+}
+
+function mejorSemana(dias, k) {
+    if (!Array.isArray(dias) || k <= 0 || k > dias.length) return null;
+
+    let sumaVentana = 0;
+    for (let i = 0; i < k; i++) {
+        sumaVentana += dias[i];
+    }
+
+    let maxTotal = sumaVentana;
+    let inicioMejor = 0;
+
+    for (let i = k; i < dias.length; i++) {
+        sumaVentana += dias[i] - dias[i - k];
+        if (sumaVentana > maxTotal) {
+            maxTotal = sumaVentana;
+            inicioMejor = i - k + 1;
+        }
+    }
+
+    return { inicio: inicioMejor, total: maxTotal };
+}
+
+function parMasCercano(catalogo, presupuesto) {
+    if (!Array.isArray(catalogo) || catalogo.length < 2) return null;
+
+    const ordenados = [...catalogo].sort((a, b) => a.precio - b.precio);
+    let izq = 0;
+    let der = ordenados.length - 1;
+    let mejorSuma = -1;
+    let mejorPar = null;
+
+    while (izq < der) {
+        const suma = ordenados[izq].precio + ordenados[der].precio;
+
+        if (suma <= presupuesto) {
+            if (suma > mejorSuma && ordenados[izq].producto !== ordenados[der].producto) {
+                mejorSuma = suma;
+                mejorPar = [ordenados[izq], ordenados[der]];
+            }
+            izq++;
+        } else {
+            der--;
+        }
+    }
+
+    return mejorPar;
 }
 
 module.exports = {
@@ -267,5 +472,15 @@ module.exports = {
     totalPorCiudadInstr,
     clientesRecurrentes,
     totalCiudadCadena,
-    totalCiudadUnaPasada
+    totalCiudadUnaPasada,
+    clientesRecurrentesSet,
+    comprasPorCliente,
+    clientesRecurrentesMap,
+    comboRegaloBruta,
+    comboRegalo,
+    productoEstrellaPorCiudad,
+    primerClienteUnico,
+    mejorSemanaBruta,
+    mejorSemana,
+    parMasCercano
 };
