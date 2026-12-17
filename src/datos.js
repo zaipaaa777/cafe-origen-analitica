@@ -1,9 +1,7 @@
-//crear arreglo con objetos
-
+// Crear arreglo con objetos de ventas
 const ventas = [
-    
-    { id: 1, fecha: "2026-09-01", cliente: "C01", producto:"Origen Huila 500 g", ciudad:"Medellin", cantidad: 2, precio: 42000},
-    { id: 2, fecha: "2026-09-01", cliente: "C02", producto:"Origen Nariño 250 g", ciudad:"bogota", cantidad: 1, precio: 26000},
+    { id: 1, fecha: "2026-09-01", cliente: "C01", producto: "Origen Huila 500 g", ciudad: "Medellin", cantidad: 2, precio: 42000 },
+    { id: 2, fecha: "2026-09-01", cliente: "C02", producto: "Origen Nariño 250 g", ciudad: "bogota", cantidad: 1, precio: 26000 },
     { id: 3, fecha: "2026-09-02", cliente: "C03", producto: "Prensa francesa", ciudad: "Cali", cantidad: 1, precio: 95000 },
     { id: 4, fecha: "2026-09-02", cliente: "C01", producto: "Origen Huila 500 g", ciudad: "Medellín", cantidad: 1, precio: 42000 },
     { id: 5, fecha: "2026-09-03", cliente: "C04", producto: "Origen Sierra 500 g", ciudad: "medellín", cantidad: 3, precio: 45000 },
